@@ -1,0 +1,16 @@
+question,page_attendue,pages_trouvees,bonne_page_trouvee
+Que faut-il indiquer dans chaque fiche du registre des traitements ?,16,"p.16, p.25, p.14, p.16",True
+Combien de temps peut-on garder un candidat non retenu dans notre vivier de recrutement ?,44,"p.44, p.44, p.18, p.39",True
+Dans quel délai faut-il répondre à une personne qui veut exercer ses droits sur ses données ?,19,"p.39, p.19, p.29, p.29",True
+Quelles données sont considérées comme sensibles ?,27,"p.27, p.28, p.27, p.27",True
+Une entreprise installée hors d'Europe qui vend en France doit-elle respecter le RGPD ?,7,"p.7, p.6, p.6, p.7",True
+Un fichier qui contient seulement des adresses d'entreprises est-il concerné par le RGPD ?,14,"p.28, p.24, p.28, p.9",False
+Faut-il l'accord du client avant de lui envoyer de la publicité par SMS ?,36,"p.36, p.36, p.37, p.49",True
+A-t-on le droit de filmer un employé en permanence à son poste de travail ?,45,"p.45, p.45, p.46, p.41",True
+Doit-on garder une copie de la pièce d'identité d'un client qui paie par chèque ?,38,"p.38, p.39, p.36, p.43",True
+Peut-on enregistrer les numéros de carte bancaire de nos clients sur notre site ?,52,"p.36, p.21, p.52, p.49",True
+Faut-il demander l'accord des visiteurs avant d'installer un cookie publicitaire ?,53,"p.36, p.38, p.36, p.53",True
+Que doit afficher au minimum un site vitrine avec un formulaire de contact ?,49,"p.49, p.52, p.53, p.36",True
+Quelles sont les obligations d'un prestataire qui gère des données pour ses clients ?,25,"p.16, p.25, p.14, p.38",True
+Comment savoir si nos règles de mots de passe sont assez strictes ?,20,"p.52, p.20, p.25, p.46",True
+Un numéro client permet-il d'identifier une personne ?,13,"p.35, p.13, p.36, p.34",True
