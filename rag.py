@@ -1,4 +1,4 @@
-"""Assistant documentaire, version express : pypdf + sentence-transformers + FAISS + Mistral.
+"""Assistant documentaire, version express : pypdf + sentence-transformers + FAISS + modèle de langage (API Groq).
 
 Les 6 étapes du RAG :
 1. lire les PDF page par page      -> lire_pdf, lire_dossier
@@ -16,7 +16,7 @@ import requests
 from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
 
-# Réglages (tu les changeras pendant les essais de l'étape 3)
+# Réglages (comparés avec evaluer.py)
 TAILLE_MORCEAU = 900      # nombre de caractères par morceau
 CHEVAUCHEMENT = 150       # caractères repris du morceau précédent
 K = 4                     # nombre d'extraits envoyés au LLM
@@ -88,7 +88,7 @@ class Index:
 
 
 def appeler_llm(messages: list[dict], base_url: str, modele: str, cle: str) -> str:
-    """Envoie les messages à l'API du LLM (Mistral) et renvoie le texte de la réponse."""
+    """Envoie les messages à l'API du modèle de langage (Groq, compatible OpenAI) et renvoie le texte de la réponse."""
     reponse = requests.post(
         f"{base_url}/chat/completions",
         headers={"Authorization": f"Bearer {cle}"},
