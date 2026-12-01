@@ -3,6 +3,10 @@
 Dans une PME, les salariés posent souvent les mêmes questions, alors que la réponse se trouve déjà dans un document que personne ne lit.
 Cet assistant répond en français aux questions sur ces documents et indique la page où se trouve l'information, pour qu'on puisse vérifier.
 
+Démo en ligne : https://assistant-ia-pme-sewedo.streamlit.app/
+
+![Capture de l'assistant](docs/capture.png)
+
 Pour la démo, j'utilise un document public : le Guide pratique de sensibilisation au RGPD de la CNIL et de Bpifrance (54 pages).
 
 ## Comment ça marche
