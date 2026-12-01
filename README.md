@@ -1,69 +1,52 @@
 # Assistant documentaire IA pour PME
 
-Une PME a des documents que personne ne lit, et les salariés posent toujours les mêmes questions.
-Cet assistant répond en français aux questions sur ces documents et cite la page, pour qu'on puisse vérifier.
+Dans une PME, les salariés posent souvent les mêmes questions, alors que la réponse se trouve déjà dans un document que personne ne lit.
+Cet assistant répond en français aux questions sur ces documents et indique la page où se trouve l'information, pour qu'on puisse vérifier.
 
-La démo utilise un document public : le *Guide pratique de sensibilisation au RGPD* de la CNIL et de Bpifrance (54 pages).
+Pour la démo, j'utilise un document public : le Guide pratique de sensibilisation au RGPD de la CNIL et de Bpifrance (54 pages).
 
 ## Comment ça marche
 
-Le principe est le RAG (génération augmentée par la recherche) : le modèle de langage ne répond pas de mémoire, il lit d'abord les bons passages.
+L'assistant utilise le principe du RAG (génération augmentée par la recherche) : le modèle de langage ne répond pas de mémoire, il lit d'abord les passages utiles du document.
 
-1. **Lecture** des PDF page par page (pypdf)
-2. **Découpage** de chaque page en morceaux de 900 caractères, avec un chevauchement de 150 caractères
-3. **Embeddings** : chaque morceau devient un vecteur de nombres qui représente son sens (sentence-transformers, modèle multilingue `paraphrase-multilingual-MiniLM-L12-v2`)
-4. **Index vectoriel** FAISS (similarité cosinus)
-5. **Recherche** des 4 morceaux les plus proches de la question
-6. **Réponse** d'un modèle de langage (`openai/gpt-oss-120b` via l'API Groq) à partir de ces extraits uniquement, avec citation des pages. S'il ne trouve pas l'information, il le dit au lieu d'inventer.
-
-```
-PDF ──► morceaux ──► vecteurs ──► index FAISS
-                                      ▲
-question ──► vecteur ─────────────────┘ 4 extraits les plus proches
-                                      │
-                                      ▼
-                   modèle de langage ──► réponse + [fichier, p. X]
-```
+1. Le PDF est lu page par page avec pypdf.
+2. Chaque page est découpée en morceaux de 900 caractères, avec 150 caractères de chevauchement.
+3. Chaque morceau est transformé en vecteur avec sentence-transformers (modèle multilingue paraphrase-multilingual-MiniLM-L12-v2).
+4. Les vecteurs sont rangés dans un index FAISS.
+5. Pour une question, l'assistant cherche les 4 morceaux les plus proches.
+6. Le modèle de langage (gpt-oss-120b via l'API Groq) rédige la réponse uniquement à partir de ces morceaux et cite les pages. S'il ne trouve pas l'information, il le dit.
 
 ## Résultats mesurés
 
-Évaluation de la recherche sur 15 questions de test (`evaluation/questions.csv`) : la bonne page fait-elle partie des extraits retrouvés ?
+J'ai testé la recherche sur 15 questions (fichier evaluation/questions.csv) : pour chaque question, je regarde si la bonne page fait partie des morceaux retrouvés.
 
-| Réglage | Bonne page retrouvée |
-|---|---|
-| Morceaux de 900 caractères, k = 4 extraits | **93 %** (14 / 15) |
-| Morceaux de 900 caractères, k = 2 extraits | 80 % (12 / 15) |
+- Avec 4 morceaux : la bonne page est retrouvée pour 14 questions sur 15 (93 %).
+- Avec 2 morceaux : 12 questions sur 15 (80 %).
 
-Réglage retenu : k = 4. Avec 2 extraits, le prompt est plus court, mais la bonne page est plus souvent absente.
+J'ai gardé 4 morceaux. Le détail est dans evaluation/resultats.csv, et la mesure se relance avec python evaluer.py.
 
-Test hors sujet : à « Quelle est la capitale du Japon ? », l'assistant répond « Je ne trouve pas cette information dans les documents ».
-
-Résultats détaillés : `evaluation/resultats.csv`. Pour relancer la mesure : `python evaluer.py`.
+J'ai aussi testé une question hors sujet (« Quelle est la capitale du Japon ? ») : l'assistant répond qu'il ne trouve pas l'information dans les documents.
 
 ## Limites
 
-- **Recherche trompée par un mot-clé** : à la question « Un fichier qui contient seulement des adresses d'entreprises est-il concerné par le RGPD ? », la recherche ramène les pages qui parlent de « qui est concerné » (p. 9, 24, 28) au lieu de la page 14 qui contient la réponse.
-- **Format des citations** : au début, le modèle recopiait l'exemple de la consigne (« [fichier, p. 16] ») au lieu du nom du fichier. Corrigé en précisant la consigne.
-- **Réponses parfois trop larges** : sur une question générale, le modèle peut relier des extraits qui ne répondent qu'en partie à la question. Il faut vérifier avec les extraits affichés.
-- **Mesure limitée à la recherche** : le score ne dit pas si la réponse rédigée est juste. C'est la prochaine étape (évaluation des réponses).
-- **Données** : l'API utilisée est une offre gratuite en ligne. Uniquement des documents publics ; pour les documents internes d'une PME, il faudrait une offre sans réutilisation des données ou un modèle local.
+- Une question sur 15 est ratée : pour « Un fichier qui contient seulement des adresses d'entreprises est-il concerné par le RGPD ? », la recherche ramène les pages qui parlent de « qui est concerné » au lieu de la page 14, qui contient la réponse.
+- Au début, le modèle écrivait « [fichier, p. 16] » au lieu du nom du document. J'ai corrigé la consigne.
+- Sur une question générale, la réponse peut relier des passages qui ne répondent qu'en partie. Il faut vérifier avec les extraits affichés.
+- La mesure porte seulement sur la recherche, pas sur la qualité des réponses rédigées.
+- L'API utilisée est une offre gratuite en ligne : je n'y mets que des documents publics. Pour les documents internes d'une entreprise, il faudrait une offre qui ne réutilise pas les données, ou un modèle installé en local.
 
 ## Lancer le projet
 
 ```
 python -m venv .venv
-.venv\Scripts\activate          (Windows)   ou   source .venv/bin/activate   (Mac / Linux)
+.venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Copier `.streamlit/secrets.toml.exemple` en `.streamlit/secrets.toml` et y mettre une clé API Groq (console.groq.com), puis :
-
-```
 streamlit run app.py
 ```
 
-Mettre ses propres PDF dans `docs/` pour interroger d'autres documents.
+Avant de lancer, copier .streamlit/secrets.toml.exemple en .streamlit/secrets.toml et y mettre une clé API Groq.
+Pour interroger d'autres documents, il suffit de mettre les PDF dans le dossier docs.
 
 ## Outils
 
-Python, pypdf, sentence-transformers, FAISS, API Groq (modèle `openai/gpt-oss-120b`), Streamlit, pandas, Streamlit Community Cloud
+Python, pypdf, sentence-transformers, FAISS, API Groq, Streamlit, pandas, Streamlit Community Cloud
