@@ -1,6 +1,6 @@
 """Mesure la recherche : pour chaque question, la bonne page est-elle dans les K extraits ?
 
-Lance : python evaluer.py   (n'appelle pas le modèle de langage, donc gratuit et rapide)
+Lancement : python evaluer.py (sans appel au modèle de langage)
 """
 from pathlib import Path
 

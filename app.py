@@ -1,4 +1,4 @@
-"""Interface Streamlit de la version express. Lance : streamlit run app.py"""
+"""Interface Streamlit de l'assistant. Lancement : streamlit run app.py"""
 from pathlib import Path
 
 import streamlit as st
@@ -7,7 +7,7 @@ from rag import Index, repondre
 
 DOCS = Path(__file__).parent / "docs"
 
-st.set_page_config(page_title="Assistant documentaire PME", page_icon="📄")
+st.set_page_config(page_title="Assistant documentaire PME")
 st.title("Assistant documentaire pour PME")
 st.caption("Démo sur le guide RGPD CNIL/Bpifrance (document public). Les réponses citent la page.")
 
@@ -26,7 +26,7 @@ config = {
     "LLM_API_KEY": st.secrets["LLM_API_KEY"],
 }
 
-question = st.text_input("Ta question", placeholder="Qu'est-ce qu'un registre des traitements ?")
+question = st.text_input("Votre question", placeholder="Qu'est-ce qu'un registre des traitements ?")
 
 if question:
     with st.spinner("Je cherche dans les documents…"):

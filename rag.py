@@ -1,12 +1,7 @@
-"""Assistant documentaire, version express : pypdf + sentence-transformers + FAISS + modèle de langage (API Groq).
+"""Assistant documentaire (RAG) : pypdf, sentence-transformers, FAISS et API Groq.
 
-Les 6 étapes du RAG :
-1. lire les PDF page par page      -> lire_pdf, lire_dossier
-2. découper en morceaux            -> lire_pdf
-3. vectoriser (embeddings)         -> encoder
-4. indexer                         -> Index.__init__
-5. chercher les morceaux proches   -> Index.chercher
-6. faire répondre le LLM           -> appeler_llm, repondre
+Lecture et découpage des PDF (lire_pdf, lire_dossier), embeddings (encoder),
+index FAISS et recherche (Index), réponse du modèle de langage (appeler_llm, repondre).
 """
 from pathlib import Path
 
